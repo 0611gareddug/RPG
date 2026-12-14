@@ -1,0 +1,20 @@
+{
+  "name": "rpg-operator-core",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/obfuscate.mjs",
+    "build:plain": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "peerjs": "^1.5.5"
+  },
+  "devDependencies": {
+    "galmuri": "^2.40.3",
+    "javascript-obfuscator": "^5.12.0",
+    "vite": "^8.4.2"
+  }
+}
