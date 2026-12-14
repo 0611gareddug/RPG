@@ -8,6 +8,7 @@ export default defineConfig({
     sourcemap: false,
     assetsInlineLimit: 0,
     chunkSizeWarningLimit: 2000,
+    rollupOptions: { input: 'dev.html' },
   },
   server: { host: true },
 });

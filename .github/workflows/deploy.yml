@@ -1,17 +1,18 @@
-name: Deploy to GitHub Pages
+name: Build game
 
+# 원본(src 등)이 바뀌면 빌드해서 루트의 index.html / assets / fonts 를 갱신한다.
+# GitHub Pages는 '브랜치에서 배포 (main / root)' 설정으로 이 파일들을 서비스한다.
 on:
   push:
     branches: [main]
+    paths: ['src/**', 'dev.html', 'public/**', 'package.json', 'package-lock.json', 'vite.config.js', 'scripts/**']
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
-  group: pages
+  group: build
   cancel-in-progress: true
 
 jobs:
@@ -25,16 +26,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Commit build
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A index.html assets fonts .nojekyll
+          git diff --cached --quiet || (git commit -m "build: 배포 파일 갱신 [skip ci]" && git push)

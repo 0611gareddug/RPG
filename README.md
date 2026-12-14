@@ -50,20 +50,21 @@ scripts/obfuscate.mjs   배포본 난독화
 .github/workflows/deploy.yml   GitHub Pages 자동 배포
 ```
 
-`src/`가 난독화 전 원본 코드입니다. 배포되는 파일(`dist/`)만 난독화됩니다.
+`src/`가 난독화 전 원본 코드입니다. 배포되는 파일(루트의 `index.html`, `assets/`)만 난독화됩니다. 개발용 진입 파일은 `dev.html`입니다.
 
 ## 개발
 
 ```bash
 npm install
-npm run dev      # 개발 서버
-npm run build    # 배포용 빌드 (난독화 포함) → dist/
+npm run dev      # 개발 서버 (http://localhost:5173/dev.html)
+npm run build    # 배포용 빌드 (난독화 포함) → dist/ 와 루트에 복사
 ```
 
 ## 배포
 
-`main` 브랜치에 올리면 GitHub Actions가 자동으로 빌드해 GitHub Pages에 배포합니다.
-처음 한 번은 저장소 **Settings → Pages → Build and deployment → Source**를 **GitHub Actions**로 설정해야 합니다.
+GitHub Pages는 **Settings → Pages → Deploy from a branch → main / (root)** 설정으로 루트의 `index.html`, `assets/`, `fonts/`를 서비스합니다.
+이 파일들은 빌드 결과물입니다. `src/` 등 원본을 고쳐 `main`에 올리면 GitHub Actions가 자동으로 다시 빌드해 루트 파일을 갱신합니다.
+직접 갱신하려면 `npm run build` 후 루트 파일까지 함께 커밋하면 됩니다.
 
 ## 에셋 교체
 

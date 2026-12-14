@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/obfuscate.mjs",
+    "build": "vite build && node scripts/obfuscate.mjs && node scripts/publish.mjs",
     "build:plain": "vite build",
     "preview": "vite preview"
   },
