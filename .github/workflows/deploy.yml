@@ -31,4 +31,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A index.html assets fonts .nojekyll
-          git diff --cached --quiet || (git commit -m "build: 배포 파일 갱신 [skip ci]" && git push)
+          git diff --cached --quiet || (git commit -m "build: 배포 파일 갱신" && git push)
