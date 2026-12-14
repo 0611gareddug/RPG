@@ -1,15 +1,18 @@
-name: Build game
+name: Build and deploy game
 
-# 원본(src 등)이 바뀌면 빌드해서 루트의 index.html / assets / fonts 를 갱신한다.
-# GitHub Pages는 '브랜치에서 배포 (main / root)' 설정으로 이 파일들을 서비스한다.
+# 원본(src 등)을 빌드해서
+#  1) 루트의 index.html / assets / fonts 를 갱신하고 ('브랜치에서 배포' 설정용)
+#  2) GitHub Pages(Actions) 로도 배포한다 ('GitHub Actions' 설정용)
+# 어느 Pages 설정을 쓰든 최신 게임이 올라간다.
 on:
   push:
     branches: [main]
-    paths: ['src/**', 'dev.html', 'public/**', 'package.json', 'package-lock.json', 'vite.config.js', 'scripts/**']
   workflow_dispatch:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: build
@@ -17,6 +20,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,9 +30,25 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - name: Commit build
+      - name: Commit build to repo root
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A index.html assets fonts .nojekyll
           git diff --cached --quiet || (git commit -m "build: 배포 파일 갱신" && git push)
+      - name: Prepare site
+        run: |
+          mkdir -p _site && cp -r index.html assets fonts .nojekyll _site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
